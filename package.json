@@ -1,0 +1,35 @@
+{
+  "name": "autoecole-backend",
+  "version": "1.0.0",
+  "description": "Backend API pour le site d'auto-école (code de la route tunisien)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "copier": "node scripts/copier_fichiers.js",
+    "compter": "node scripts/compter_questions.js",
+    "generer-sql": "node scripts/generer_sql.js",
+    "convertir-videos": "node scripts/convertir_videos.js"
+  },
+  "keywords": [
+    "auto-ecole",
+    "code-de-la-route",
+    "api",
+    "express"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "fluent-ffmpeg": "^2.1.3",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.2.0",
+    "mysql2": "^3.11.0",
+    "xlsx": "^0.18.5"
+  }
+}

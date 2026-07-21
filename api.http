@@ -1,0 +1,136 @@
+###############################################################
+#  Tests de l'API Auto-École
+#  ---------------------------------------------------------
+#  Nécessite l'extension VS Code "REST Client" (humao.rest-client).
+#  Clique sur "Send Request" au-dessus de chaque requête.
+#
+#  Le token de connexion est capturé automatiquement (voir la
+#  requête "Connexion") et réutilisé dans les requêtes protégées
+#  via la variable {{token}}.
+###############################################################
+
+@baseUrl = http://localhost:5000
+@email = test@example.com
+@motDePasse = MonMotDePasse123
+
+###############################################################
+#  1. TEST DE BASE
+###############################################################
+
+### Vérifier que l'API répond
+GET {{baseUrl}}/api/test
+
+###############################################################
+#  2. AUTHENTIFICATION
+###############################################################
+
+### Inscription d'un nouvel utilisateur
+# @name inscription
+POST {{baseUrl}}/api/auth/inscription
+Content-Type: application/json
+
+{
+  "nom": "Ben Ali",
+  "prenom": "Mohamed",
+  "email": "{{email}}",
+  "mot_de_passe": "{{motDePasse}}",
+  "telephone": "20123456"
+}
+
+### Connexion (capture le token dans la variable "connexion")
+# @name connexion
+POST {{baseUrl}}/api/auth/connexion
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "mot_de_passe": "{{motDePasse}}"
+}
+
+### Variable token réutilisable, extraite de la réponse de connexion
+@token = {{connexion.response.body.token}}
+
+###############################################################
+#  3. CATÉGORIES & TYPES
+###############################################################
+
+### Liste de toutes les catégories
+GET {{baseUrl}}/api/categories
+
+### Types de séries de la catégorie "A"
+GET {{baseUrl}}/api/categories/A/types
+
+###############################################################
+#  4. SÉRIES
+###############################################################
+
+### Séries d'un type (remplace 1 par un id_type_serie réel)
+GET {{baseUrl}}/api/types/1/series
+
+### Détail d'une série (remplace 1 par un id réel)
+GET {{baseUrl}}/api/series/1
+
+###############################################################
+#  5. QUESTIONS (protégées : gratuit = libre / payant = abonnement)
+###############################################################
+
+### Questions d'une série SANS token
+# → OK si la série est gratuite, sinon 401 "Connecte-toi"
+GET {{baseUrl}}/api/series/1/questions
+
+### Questions d'une série AVEC token
+# → OK si gratuite OU (payante + abonnement actif), sinon 403
+GET {{baseUrl}}/api/series/1/questions
+Authorization: Bearer {{token}}
+
+### Détail d'une question (protégé de la même façon)
+GET {{baseUrl}}/api/questions/1
+Authorization: Bearer {{token}}
+
+###############################################################
+#  6. ABONNEMENTS
+###############################################################
+
+### Liste publique des formules
+GET {{baseUrl}}/api/abonnements/plans
+
+### Statut de mon abonnement (token requis)
+GET {{baseUrl}}/api/abonnements/statut
+Authorization: Bearer {{token}}
+
+### Activer / renouveler un abonnement (token requis)
+POST {{baseUrl}}/api/abonnements/activer
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "plan": "3_mois"
+}
+
+### Historique de mes abonnements (token requis)
+GET {{baseUrl}}/api/abonnements/historique
+Authorization: Bearer {{token}}
+
+###############################################################
+#  7. CAS D'ERREUR (pour vérifier la sécurité)
+###############################################################
+
+### Route inexistante → 404
+GET {{baseUrl}}/api/nexiste-pas
+
+### Activer un abonnement SANS token → 401
+POST {{baseUrl}}/api/abonnements/activer
+Content-Type: application/json
+
+{
+  "plan": "1_mois"
+}
+
+### Connexion avec mauvais mot de passe → 401
+POST {{baseUrl}}/api/auth/connexion
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "mot_de_passe": "mauvais"
+}
